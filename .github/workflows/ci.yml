@@ -1,0 +1,13 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install torch numpy --index-url https://download.pytorch.org/whl/cpu
+      - run: python -m py_compile takeo_attn/model.py train_single.py run_dual.py
+      - run: python run_dual.py --checkpoint takeo-attn-physics.pt --prompt 'The ' --length 20 --seed 1
