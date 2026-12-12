@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+.venv/
+takeo-attn-dual-stage1.pt

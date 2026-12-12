@@ -1,0 +1,45 @@
+# tiny-physical-transformer
+
+A small open-weight causal Transformer for physical state-sequence prediction.
+
+State sequences are treated as information; the process or law is inferred
+from context, and the model predicts the next state. This is the Transformer
+counterpart of tiny-physical-ai, fine-tuned separately for physics from the
+joint TAKEO-ATTN checkpoint.
+
+## Included open weights
+
+- Checkpoint: `takeo-attn-physics.pt` (682,581 parameters)
+- Architecture: causal Transformer, d_model 128, 4 heads, 3 layers
+- Training data: 6,000 simulated trajectories across five systems
+  (pendulum, damped oscillator, projectile, planetary orbit, Lorenz)
+- Evaluation: 1,000 held-out trajectories
+- One-step test RMSE: 0.0313 (persistence baseline: 0.0392)
+
+## Run
+
+```bash
+python -m pip install torch numpy
+python run_dual.py --checkpoint takeo-attn-physics.pt --physics-csv history.csv
+```
+
+`history.csv` contains one four-dimensional state vector per row.
+
+## Fine-tune
+
+Prepare an NPZ file with `train` and `test` arrays shaped
+`(trajectories, time, 4)`, then run:
+
+```bash
+python train_single.py --task physics --physics-data data.npz \
+  --init takeo-attn-physics.pt --steps 3000 --out my-physics.pt
+```
+
+## Limitations
+
+This is a simulation-trained research seed, not a safety-certified controller.
+Real industrial use requires fine-tuning and validation on real data.
+
+## License
+
+Apache License 2.0. See `LICENSE`.

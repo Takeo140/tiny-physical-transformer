@@ -1,0 +1,7 @@
+{
+  "task": "physics",
+  "parameters": 682581,
+  "test_one_step_rmse": 0.03129949793219566,
+  "persistence_rmse": 0.039235204458236694,
+  "fine_tune_steps": 3000
+}
