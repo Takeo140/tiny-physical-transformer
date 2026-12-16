@@ -66,3 +66,9 @@ only the measurement form (all pairwise ZZ expectations): one-step
 RMSE 0.0513. Performance from form, not from parameter count.
 Weights: `quantum_efficient_weights.npz`; metrics:
 `quantum_efficient_metrics.json`.
+
+`quantum_dual.py` is the dual form: the same discrete quantum
+circuit serves physical AI (above) and generative AI (character
+generation, next-character accuracy 0.336 on the tiny-english-lm
+corpus). One form, both. Weights: `quantum_dual_weights.npz`;
+metrics and a generated sample: `quantum_dual_metrics.json`.
