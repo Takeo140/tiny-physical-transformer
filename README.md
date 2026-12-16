@@ -43,3 +43,14 @@ Real industrial use requires fine-tuning and validation on real data.
 ## License
 
 Apache License 2.0. See `LICENSE`.
+
+## Discrete quantum-computation variant
+
+`quantum_discrete.py` is an advanced form of the same seed: the state
+window is encoded as rotation angles on 8 qubits and passed through a
+discrete gate circuit (Ry, Rz, CNOT ring, 4 data re-uploading layers),
+measured in the Z basis, with a ridge readout predicting the next-state
+delta. Exact statevector simulation only; no quantum hardware is claimed.
+Weights: `quantum_discrete_weights.npz`. Metrics: `quantum_metrics.json`
+(one-step RMSE 0.0517 against persistence 0.0564 on its simulated test
+set; the Transformer checkpoint above remains the stronger predictor).

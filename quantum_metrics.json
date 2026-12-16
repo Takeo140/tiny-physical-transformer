@@ -1,0 +1,5 @@
+{
+  "model": "discrete quantum feature map (8 qubits, Ry/Rz/CNOT, 4 re-uploading layers) + ridge readout",
+  "test_one_step_rmse": 0.0517268780021304,
+  "persistence_rmse": 0.05642572171636188
+}
