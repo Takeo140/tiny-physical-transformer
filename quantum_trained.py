@@ -124,7 +124,7 @@ def main():
     m = [np.zeros_like(p) for p in params]
     v = [np.zeros_like(p) for p in params]
     step = 0
-    for epoch in range(12):
+    for epoch in range(26):
         perm = rng.permutation(len(Xtr))
         for i in range(0, len(Xtr), 2048):
             b = perm[i:i + 2048]
@@ -141,7 +141,7 @@ def main():
             grads = [dscale / len(b), dshift / len(b), dW]
             step += 1
             for j in range(3):
-                lr = 0.005 if j < 2 else 0.002
+                lr = 0.003 if j < 2 else 0.001
                 m[j] = 0.9 * m[j] + 0.1 * grads[j]
                 v[j] = 0.999 * v[j] + 0.001 * grads[j] ** 2
                 mh = m[j] / (1 - 0.9 ** step)

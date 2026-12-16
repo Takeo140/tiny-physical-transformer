@@ -57,6 +57,6 @@ set; the Transformer checkpoint above remains the stronger predictor).
 
 `quantum_trained.py` learns the circuit angles themselves by exact
 adjoint gradient through the statevector, jointly with the readout:
-one-step RMSE 0.0515 (from 0.0517 fixed-circuit) on the same simulated
+one-step RMSE 0.0514 (from 0.0517 fixed-circuit, tuned) on the same simulated
 test set. Weights: `quantum_trained_weights.npz`; metrics:
 `quantum_trained_metrics.json`.
