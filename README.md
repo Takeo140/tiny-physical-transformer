@@ -60,3 +60,9 @@ adjoint gradient through the statevector, jointly with the readout:
 one-step RMSE 0.0514 (from 0.0517 fixed-circuit, tuned) on the same simulated
 test set. Weights: `quantum_trained_weights.npz`; metrics:
 `quantum_trained_metrics.json`.
+
+`quantum_efficient.py` keeps the same circuit parameters and enriches
+only the measurement form (all pairwise ZZ expectations): one-step
+RMSE 0.0513. Performance from form, not from parameter count.
+Weights: `quantum_efficient_weights.npz`; metrics:
+`quantum_efficient_metrics.json`.

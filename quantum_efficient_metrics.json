@@ -1,0 +1,5 @@
+{
+  "model": "trainable discrete quantum circuit (8 qubits, Ry/CNOT, 4 re-uploading layers, adjoint-gradient angle learning)",
+  "test_one_step_rmse": 0.0512855542232119,
+  "persistence_rmse": 0.05642572171636188
+}
