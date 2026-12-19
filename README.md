@@ -113,3 +113,59 @@ a GPU).
 
 Estimated GPU memory for inference: about 0.5–1.0 GiB total
 (weights ~2.6 MiB; CUDA context and activations dominate).
+
+## Quantum models: CPU / GPU (auto-switch)
+
+**Both CPU and GPU are supported, with automatic switching.** The
+discrete quantum-computation models above (`quantum_discrete.py`,
+`quantum_trained.py`, `quantum_efficient.py`, `quantum_dual.py`) also
+run through `quantum_device.py`, a PyTorch implementation of exactly
+the same circuit (8 qubits, Ry data re-uploading, CNOT ring, Z-basis
+measurement) and the same saved weights. The NumPy modules remain the
+unchanged reference implementation.
+
+- `--device auto` (default): uses a single NVIDIA GPU (`cuda:0`) when
+  CUDA is available, and **falls back to CPU automatically** when it
+  is not. The same code runs on both; no code change is needed.
+- `--device cpu` forces CPU; `--device cuda` forces the GPU and
+  errors explicitly when no NVIDIA GPU is present.
+- Baseline precision: `complex64` statevector, FP32
+  angles/features/readout (no autocast or half precision). The NumPy
+  reference uses `complex128`/`float64`, so CPU/GPU outputs agree
+  with it to float32 tolerance.
+- Differentiable in the circuit angles (`scale`/`shift`), so angle
+  learning can run through autograd on CPU or GPU.
+
+```bash
+python quantum_benchmark.py --device auto --variant efficient \
+  --batches 1 8 32 128 512 --out quantum_benchmark.json
+# variants: discrete | trained | efficient | dual
+```
+
+`quantum_benchmark.py` reports per-batch speed and, on CUDA, GPU
+memory (allocated / reserved / peak); memory fields are `null` on
+CPU. CPU/GPU output comparison against the NumPy reference is covered
+by `tests/test_quantum_device.py` (GPU case skipped without CUDA).
+
+### Virtual GPU benchmark, quantum models (estimate, not measured)
+
+> **Virtual estimate only — not measured on real NVIDIA hardware.**
+> CPU anchor measured on a shared VM (efficient variant, batch 512:
+> about 5,000 samples/sec; load-dependent). GPU figures are
+> theoretical estimates assuming FP32/complex64 eager execution,
+> inputs resident on GPU, a 256-amplitude statevector per sample,
+> and kernel-launch overhead dominating at small batches (the
+> circuit is a few hundred small kernels per forward pass). Run
+> `python quantum_benchmark.py --device cuda` on a GPU machine for
+> real numbers.
+
+| Batch | RTX 4060-class est. samples/sec | RTX 4090-class est. samples/sec |
+|---:|---:|---:|
+| 1 | 200–500 | 200–500 |
+| 8 | 1,600–4,000 | 1,600–4,000 |
+| 32 | 6,000–16,000 | 6,000–16,000 |
+| 128 | 20,000–50,000 | 25,000–60,000 |
+| 512 | 40,000–120,000 | 60,000–180,000 |
+
+Estimated GPU memory for inference: about 0.4–0.9 GiB total
+(weights under 1 MiB; CUDA context dominates).
