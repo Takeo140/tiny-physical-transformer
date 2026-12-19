@@ -2,6 +2,23 @@
 import torch
 import torch.nn as nn
 
+def resolve_device(name="auto"):
+    """auto -> single NVIDIA GPU (cuda:0) if available, else CPU. Explicit cuda errors if absent."""
+    if name == "auto":
+        return torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
+    if name == "cuda":
+        if not torch.cuda.is_available():
+            raise RuntimeError("CUDA requested but no NVIDIA GPU is available")
+        return torch.device("cuda:0")
+    if name == "cpu":
+        return torch.device("cpu")
+    raise ValueError(f"unknown device: {name}")
+
+
+def ensure_fp32(model):
+    """FP32 baseline: no autocast / half precision."""
+    return model.float()
+
 
 class TakeoAttention(nn.Module):
     def __init__(self, vocab_size, state_dim=4, d_model=128, nhead=4,
@@ -38,13 +55,15 @@ class TakeoAttention(nn.Module):
         return self.final_norm(h)
 
     def forward(self, x, task="language"):
+        if task == "physics":
+            x = x.float()
         h = self._encode(x, task)
         return self.language_head(h) if task == "language" else self.physics_head(h)
 
     @torch.no_grad()
     def generate(self, prompt, max_new_tokens=100, temperature=0.8):
         self.eval()
-        out = prompt
+        out = prompt.to(next(self.parameters()).device)
         for _ in range(max_new_tokens):
             context = out[:, -self.max_len:]
             logits = self(context, task="language")[:, -1, :]
@@ -58,4 +77,5 @@ class TakeoAttention(nn.Module):
     def predict_next_state(self, history):
         """Predict the state immediately after the final state in history."""
         self.eval()
+        history = history.to(next(self.parameters()).device).float()
         return self(history[:, -self.max_len:], task="physics")[:, -1, :]
