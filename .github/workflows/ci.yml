@@ -8,6 +8,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install torch numpy --index-url https://download.pytorch.org/whl/cpu
-      - run: python -m py_compile takeo_attn/model.py train_single.py run_dual.py
-      - run: python run_dual.py --checkpoint takeo-attn-physics.pt --prompt 'The ' --length 20 --seed 1
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install numpy pytest
+      - run: python -m py_compile takeo_attn/model.py train_single.py run_dual.py benchmark.py
+      - run: python -m pytest -q tests
+      - run: python run_dual.py --checkpoint takeo-attn-physics.pt --prompt 'The ' --length 20 --seed 1 --device cpu
