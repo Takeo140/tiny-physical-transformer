@@ -72,3 +72,44 @@ circuit serves physical AI (above) and generative AI (character
 generation, next-character accuracy 0.336 on the tiny-english-lm
 corpus). One form, both. Weights: `quantum_dual_weights.npz`;
 metrics and a generated sample: `quantum_dual_metrics.json`.
+
+## GPU support
+
+CPU / NVIDIA CUDA auto-switch on a single GPU, FP32 baseline
+(no autocast or half precision). `--device auto` (default) uses
+`cuda:0` when available, otherwise CPU; `--device cuda` errors
+explicitly when no NVIDIA GPU is present. Applies to inference
+(`run_dual.py`), training (`train_single.py`), and benchmarking:
+
+```bash
+python run_dual.py --checkpoint takeo-attn-physics.pt --physics-csv history.csv --device auto
+python train_single.py --task physics --physics-data data.npz \
+  --init takeo-attn-physics.pt --steps 3000 --out my-physics.pt --device auto
+python benchmark.py --device auto --batches 1 8 32 128 512 --out benchmark.json
+```
+
+`benchmark.py` reports per-batch inference speed and, on CUDA,
+GPU memory (allocated / reserved / peak). CPU/GPU output
+comparison is covered by `tests/test_device.py` (skipped without
+a GPU).
+
+### Virtual GPU benchmark (estimate, not measured)
+
+> **Virtual estimate only — not measured on real NVIDIA hardware.**
+> CPU anchor measured on a shared VM (batch 32, seq 64: about
+> 243 samples/sec); GPU figures are theoretical estimates assuming
+> FP32 eager execution, inputs resident on GPU, ~77 MFLOP per
+> 64-state sequence, and kernel-launch overhead at small batches.
+> Run `python benchmark.py --device cuda` on a GPU machine for
+> real numbers.
+
+| Batch (seq 64) | RTX 4060-class est. samples/sec | RTX 4090-class est. samples/sec |
+|---:|---:|---:|
+| 1 | 500–2,000 | 500–2,000 |
+| 8 | 4,000–14,000 | 4,000–14,000 |
+| 32 | 6,000–20,000 | 7,000–24,000 |
+| 128 | 7,000–24,000 | 9,000–34,000 |
+| 512 | 8,000–28,000 | 14,000–50,000 |
+
+Estimated GPU memory for inference: about 0.5–1.0 GiB total
+(weights ~2.6 MiB; CUDA context and activations dominate).
